@@ -1,0 +1,67 @@
+pipeline:
+  max_segment_words: 80
+  min_pause_ms: 300
+  max_file_size_gb: 10
+  parallel_synthesis_workers: 5
+
+providers:
+  transcription:
+    name: whisper
+    api_key: ${OPENAI_API_KEY}
+    model: whisper-1
+    language: en
+
+  translation:
+    name: gpt4o
+    api_key: ${OPENAI_API_KEY}
+    model: gpt-4o
+    temperature: 0.3
+    max_context_segments: 3
+
+  synthesis:
+    name: elevenlabs
+    api_key: ${ELEVENLABS_API_KEY}
+    voices:
+      masculina: "pNInz6obpgDQGcFmaJgB"
+      feminina: "EXAVITQu4vr4xnSDxMaL"
+    model: eleven_multilingual_v2
+    output_format: mp3_44100_128
+
+  separator:
+    name: demucs
+    model: htdemucs
+    device: cpu
+
+sync:
+  max_speed_factor: 1.25
+  max_start_offset_ms: 500
+  max_delay_ms: 2000
+  overflow_threshold: 0.15
+  min_pause_ms: 200
+  pause_preservation_ratio: 0.70
+  pause_borrow_ratio: 0.50
+
+assembly:
+  output_format: mp4
+  audio_codec: aac
+  audio_bitrate: 128k
+  audio_sample_rate: 48000
+  audio_channels: 2
+  background_attenuation_db: -6
+  embed_subtitles: true
+
+costs:
+  whisper_per_minute: 0.20
+  gpt4o_per_1k_input_tokens: 0.0175
+  gpt4o_per_1k_output_tokens: 0.07
+  elevenlabs_per_1k_chars: 0.30
+  usd_to_brl: 5.50
+
+retry:
+  max_attempts: 3
+  base_delay_seconds: 2
+  transient_status_codes: [429, 500, 502, 503]
+
+logging:
+  level: INFO
+  format: structured
